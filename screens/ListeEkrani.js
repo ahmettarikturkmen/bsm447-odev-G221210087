@@ -1,20 +1,24 @@
 import { useEffect, useState } from 'react';
-import { FlatList, Image, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Image, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 // Rehber B (seed değiştirilmez, hep aynı 30 kişi gelir)
 const API_ADRESI = 'https://randomuser.me/api/?results=30&nat=tr&seed=bsm447b';
 
 export default function ListeEkrani() {
   const [kisiler, setKisiler] = useState([]);
+  const [yenileniyor, setYenileniyor] = useState(false);
 
   // API'den kişileri çeker
   async function veriCek() {
+    setYenileniyor(true);
     try {
       const cevap = await fetch(API_ADRESI);
       const veri = await cevap.json();
       setKisiler(veri.results);
     } catch (hata) {
       console.log('Veri çekilemedi:', hata);
+    } finally {
+      setYenileniyor(false);
     }
   }
 
@@ -43,6 +47,10 @@ export default function ListeEkrani() {
         data={kisiler}
         keyExtractor={(item) => item.login.uuid}
         renderItem={satirCiz}
+        // Ek kural 1: aşağı çekince veri yeniden çekilir, bu sırada gösterge döner
+        refreshControl={
+          <RefreshControl refreshing={yenileniyor} onRefresh={veriCek} />
+        }
       />
     </View>
   );
