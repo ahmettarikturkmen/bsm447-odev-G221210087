@@ -1,12 +1,27 @@
 import { useEffect, useState } from 'react';
-import { FlatList, Image, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import {
+  FlatList,
+  Image,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 
 // Rehber B (seed değiştirilmez, hep aynı 30 kişi gelir)
 const API_ADRESI = 'https://randomuser.me/api/?results=30&nat=tr&seed=bsm447b';
 
+// Büyük/küçük harfe duyarsız arama için küçült
+// (İ, I ve ı harfleri i sayılır; böylece "ELIF", "ELİF" ve "elif" aynı sonucu verir)
+function kucult(metin) {
+  return metin.replace(/[İIı]/g, 'i').toLowerCase();
+}
+
 export default function ListeEkrani() {
   const [kisiler, setKisiler] = useState([]);
   const [yenileniyor, setYenileniyor] = useState(false);
+  const [arama, setArama] = useState('');
 
   // API'den kişileri çeker
   async function veriCek() {
@@ -27,6 +42,12 @@ export default function ListeEkrani() {
     veriCek();
   }, []);
 
+  // Aramayı uygula (asıl liste bozulmaz)
+  const gosterilenler = kisiler.filter((kisi) => {
+    const adSoyad = kisi.name.first + ' ' + kisi.name.last;
+    return kucult(adSoyad).includes(kucult(arama.trim()));
+  });
+
   function satirCiz({ item }) {
     return (
       <View style={styles.satir}>
@@ -43,8 +64,15 @@ export default function ListeEkrani() {
 
   return (
     <View style={styles.kapsayici}>
+      <TextInput
+        style={styles.arama}
+        placeholder="İsim ara..."
+        value={arama}
+        onChangeText={setArama}
+      />
+
       <FlatList
-        data={kisiler}
+        data={gosterilenler}
         keyExtractor={(item) => item.login.uuid}
         renderItem={satirCiz}
         // Ek kural 1: aşağı çekince veri yeniden çekilir, bu sırada gösterge döner
@@ -60,6 +88,16 @@ const styles = StyleSheet.create({
   kapsayici: {
     flex: 1,
     backgroundColor: '#fff',
+  },
+  arama: {
+    margin: 12,
+    marginBottom: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    borderRadius: 8,
+    fontSize: 16,
   },
   satir: {
     flexDirection: 'row',
