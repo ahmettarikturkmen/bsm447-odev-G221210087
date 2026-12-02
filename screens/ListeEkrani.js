@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   FlatList,
   Image,
+  Pressable,
   RefreshControl,
   StyleSheet,
   Text,
@@ -11,6 +12,14 @@ import {
 
 // Rehber B (seed değiştirilmez, hep aynı 30 kişi gelir)
 const API_ADRESI = 'https://randomuser.me/api/?results=30&nat=tr&seed=bsm447b';
+
+// Yaş aralığı süzgeci seçenekleri
+const YAS_ARALIKLARI = [
+  { etiket: 'Tümü', min: 0, max: 200 },
+  { etiket: '18–30', min: 18, max: 30 },
+  { etiket: '31–50', min: 31, max: 50 },
+  { etiket: '51+', min: 51, max: 200 },
+];
 
 // Büyük/küçük harfe duyarsız arama için küçült
 // (İ, I ve ı harfleri i sayılır; böylece "ELIF", "ELİF" ve "elif" aynı sonucu verir)
@@ -22,6 +31,7 @@ export default function ListeEkrani() {
   const [kisiler, setKisiler] = useState([]);
   const [yenileniyor, setYenileniyor] = useState(false);
   const [arama, setArama] = useState('');
+  const [secilenAralik, setSecilenAralik] = useState(YAS_ARALIKLARI[0]);
 
   // API'den kişileri çeker
   async function veriCek() {
@@ -42,10 +52,13 @@ export default function ListeEkrani() {
     veriCek();
   }, []);
 
-  // Aramayı uygula (asıl liste bozulmaz)
+  // Arama ve yaş süzgecini uygula (asıl liste bozulmaz)
   const gosterilenler = kisiler.filter((kisi) => {
     const adSoyad = kisi.name.first + ' ' + kisi.name.last;
-    return kucult(adSoyad).includes(kucult(arama.trim()));
+    const aramaUyuyor = kucult(adSoyad).includes(kucult(arama.trim()));
+    const yas = kisi.dob.age;
+    const yasUyuyor = yas >= secilenAralik.min && yas <= secilenAralik.max;
+    return aramaUyuyor && yasUyuyor;
   });
 
   function satirCiz({ item }) {
@@ -70,6 +83,23 @@ export default function ListeEkrani() {
         value={arama}
         onChangeText={setArama}
       />
+
+      <View style={styles.cipler}>
+        {YAS_ARALIKLARI.map((aralik) => {
+          const secili = aralik.etiket === secilenAralik.etiket;
+          return (
+            <Pressable
+              key={aralik.etiket}
+              style={[styles.cip, secili && styles.cipSecili]}
+              onPress={() => setSecilenAralik(aralik)}
+            >
+              <Text style={[styles.cipYazi, secili && styles.cipYaziSecili]}>
+                {aralik.etiket}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
 
       <FlatList
         data={gosterilenler}
@@ -98,6 +128,28 @@ const styles = StyleSheet.create({
     borderColor: '#ccc',
     borderRadius: 8,
     fontSize: 16,
+  },
+  cipler: {
+    flexDirection: 'row',
+    paddingHorizontal: 12,
+    marginBottom: 8,
+    gap: 8,
+  },
+  cip: {
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#1565c0',
+  },
+  cipSecili: {
+    backgroundColor: '#1565c0',
+  },
+  cipYazi: {
+    color: '#1565c0',
+  },
+  cipYaziSecili: {
+    color: '#fff',
   },
   satir: {
     flexDirection: 'row',
