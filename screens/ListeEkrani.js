@@ -27,7 +27,7 @@ function kucult(metin) {
   return metin.replace(/[İIı]/g, 'i').toLowerCase();
 }
 
-export default function ListeEkrani() {
+export default function ListeEkrani({ navigation }) {
   const [kisiler, setKisiler] = useState([]);
   const [yenileniyor, setYenileniyor] = useState(false);
   const [arama, setArama] = useState('');
@@ -63,7 +63,10 @@ export default function ListeEkrani() {
 
   function satirCiz({ item }) {
     return (
-      <View style={styles.satir}>
+      <Pressable
+        style={styles.satir}
+        onPress={() => navigation.navigate('Detay', { kisi: item })}
+      >
         <Image source={{ uri: item.picture.thumbnail }} style={styles.resim} />
         <View>
           <Text style={styles.ad}>
@@ -71,7 +74,7 @@ export default function ListeEkrani() {
           </Text>
           <Text style={styles.sehir}>{item.location.city}</Text>
         </View>
-      </View>
+      </Pressable>
     );
   }
 
