@@ -1,4 +1,4 @@
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 export default function DetayEkrani({ route }) {
   // Kişi, navigasyon parametresiyle gelir (global değişken yok)
@@ -8,6 +8,16 @@ export default function DetayEkrani({ route }) {
   const adres =
     konum.street.name + ' No: ' + konum.street.number + ', ' +
     konum.city + ' / ' + konum.state + ', ' + konum.country + ' ' + konum.postcode;
+
+  function ara() {
+    // Telefon numarasındaki parantez ve tireleri temizle
+    const numara = kisi.phone.replace(/[^0-9+]/g, '');
+    Linking.openURL('tel:' + numara);
+  }
+
+  function epostaGonder() {
+    Linking.openURL('mailto:' + kisi.email);
+  }
 
   return (
     <ScrollView contentContainerStyle={styles.kapsayici}>
@@ -31,6 +41,15 @@ export default function DetayEkrani({ route }) {
 
         <Text style={styles.etiket}>Adres</Text>
         <Text style={styles.deger}>{adres}</Text>
+      </View>
+
+      <View style={styles.dugmeler}>
+        <Pressable style={styles.dugme} onPress={ara}>
+          <Text style={styles.dugmeYazi}>Ara</Text>
+        </Pressable>
+        <Pressable style={styles.dugme} onPress={epostaGonder}>
+          <Text style={styles.dugmeYazi}>E-posta gönder</Text>
+        </Pressable>
       </View>
     </ScrollView>
   );
@@ -63,5 +82,21 @@ const styles = StyleSheet.create({
   },
   deger: {
     fontSize: 16,
+  },
+  dugmeler: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 12,
+  },
+  dugme: {
+    backgroundColor: '#1565c0',
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 8,
+  },
+  dugmeYazi: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
   },
 });
