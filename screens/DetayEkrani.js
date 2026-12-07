@@ -1,8 +1,11 @@
 import { Image, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useKayit } from '../context/KayitContext';
 
 export default function DetayEkrani({ route }) {
   // Kişi, navigasyon parametresiyle gelir (global değişken yok)
   const { kisi } = route.params;
+  const { kayitliMi, kaydet, cikar } = useKayit();
+  const kayitli = kayitliMi(kisi.login.uuid);
 
   const konum = kisi.location;
   const adres =
@@ -17,6 +20,14 @@ export default function DetayEkrani({ route }) {
 
   function epostaGonder() {
     Linking.openURL('mailto:' + kisi.email);
+  }
+
+  function kaydetVeyaCikar() {
+    if (kayitli) {
+      cikar(kisi.login.uuid);
+    } else {
+      kaydet(kisi);
+    }
   }
 
   return (
@@ -51,6 +62,15 @@ export default function DetayEkrani({ route }) {
           <Text style={styles.dugmeYazi}>E-posta gönder</Text>
         </Pressable>
       </View>
+
+      <Pressable
+        style={[styles.kaydetDugme, kayitli && styles.cikarDugme]}
+        onPress={kaydetVeyaCikar}
+      >
+        <Text style={styles.dugmeYazi}>
+          {kayitli ? 'Kaydedilenlerden çıkar' : 'Kaydet'}
+        </Text>
+      </Pressable>
     </ScrollView>
   );
 }
@@ -93,6 +113,16 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 20,
     borderRadius: 8,
+  },
+  kaydetDugme: {
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    backgroundColor: '#2e7d32',
+    paddingVertical: 12,
+    borderRadius: 8,
+  },
+  cikarDugme: {
+    backgroundColor: '#c62828',
   },
   dugmeYazi: {
     color: '#fff',
