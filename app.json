@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "bsm447-odev-G221210087",
+    "name": "Kişi Rehberi",
     "slug": "bsm447-odev-G221210087",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,15 +10,18 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.g221210087.kisirehberi",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#1565C0",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       }
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-status-bar"
+    ]
   }
 }
